@@ -1,6 +1,16 @@
 # AI-Powered PC Builder
 
-A full-stack web application that helps users build customized PC configurations based on their requirements, budget, and preferences using AI technology.
+[Open PC Builder](https://ai-powered-pc-builder.vercel.app/) · [Compare benchmarks](https://ai-powered-pc-builder.vercel.app/benchmarks) · [See a sample build](screenshots/11.PNG)
+
+**What would you put in a gaming PC for ₹80,000?** Set your budget, workload and display resolution to get a suggested parts list with estimated prices in rupees. Compare components, watch reviews and export the build as a PDF. Check current prices and compatibility before buying.
+
+![D3.js chart comparing single-core CPU benchmarks](screenshots/4.PNG)
+
+## How a build comes together
+
+1. The [Express controller](BackEnd/controllers/generateBuild.js) sends your requirements to OpenRouter and parses a structured list of parts and selection reasons.
+2. The [benchmark view](FrontEnd/src/components/Benchmarks.jsx) lets you compare selected components with D3.js charts.
+3. The [results page](FrontEnd/src/components/BuildResult.jsx) shows component reviews when available and exports a PDF with jsPDF. Signed-in users can save their builds.
 
 ## 🚀 Features
 
@@ -17,7 +27,7 @@ A full-stack web application that helps users build customized PC configurations
 - **Node.js** with **Express** framework
 - **MongoDB** for database with **Mongoose** ODM
 - **JWT** for authentication
-- **Google AI** for generating PC builds
+- **OpenRouter** for build suggestions and the **YouTube Data API** for component reviews
 - **Zod** for schema validation
 
 ### Frontend
@@ -60,9 +70,11 @@ A full-stack web application that helps users build customized PC configurations
 - npm or yarn
 
 ### Backend Setup
-1. Navigate to the backend directory:
+
+1. Clone the repository and enter the backend directory.
    ```bash
-   cd BackEnd
+   git clone https://github.com/Sumit4689/AI-Powered-PC-Builder.git
+   cd AI-Powered-PC-Builder/BackEnd
    ```
 
 2. Install dependencies:
@@ -73,9 +85,10 @@ A full-stack web application that helps users build customized PC configurations
 3. Create a `.env` file in the BackEnd directory with the following variables:
    ```
    PORT=11822
-   MONGODB_URI=your_mongodb_connection_string
+   CONNECTION_STRING=your_mongodb_connection_string
    JWT_SECRET=your_jwt_secret_key
-   GOOGLE_API_KEY=your_google_ai_api_key
+   OPENROUTER_API_KEY=your_openrouter_key
+   YOUTUBE_API_KEY=your_youtube_data_api_key
    NODE_ENV=development
    ```
 
@@ -85,7 +98,7 @@ A full-stack web application that helps users build customized PC configurations
    - For production deployment, set these environment variables on your hosting platform
    - Generate a strong random string for `JWT_SECRET` (recommended 32+ characters)
    - Get a MongoDB connection string from your MongoDB Atlas account or local MongoDB installation
-   - Obtain a Google AI API key from the Google Cloud Platform
+   - Use an OpenRouter key for build generation and a YouTube Data API key for video reviews
 
 4. Start the development server:
    ```bash
@@ -93,7 +106,7 @@ A full-stack web application that helps users build customized PC configurations
    ```
 
 ### Frontend Setup
-1. Navigate to the frontend directory:
+1. In a second terminal, start at the repository root and enter the frontend directory.
    ```bash
    cd FrontEnd
    ```
@@ -118,7 +131,7 @@ A full-stack web application that helps users build customized PC configurations
 
 5. Open your browser and navigate to `http://localhost:5173`
 
-## � Security and Environment Configuration
+## Security and Environment Configuration
 
 This project follows security best practices for managing sensitive information:
 
@@ -131,9 +144,10 @@ This project follows security best practices for managing sensitive information:
 1. **Backend (.env file in BackEnd/ directory)**
    ```
    PORT=11822                              # Port for the server to run on
-   MONGODB_URI=mongodb://...               # Your MongoDB connection string
+   CONNECTION_STRING=mongodb://...               # Your MongoDB connection string
    JWT_SECRET=your_very_strong_secret_key  # Secret for signing JWT tokens
-   GOOGLE_API_KEY=your_api_key             # API key for Google AI services
+   OPENROUTER_API_KEY=your_openrouter_key  # Build generation
+   YOUTUBE_API_KEY=your_youtube_data_key   # Component reviews
    NODE_ENV=development                    # Environment (development/production)
    ```
 
@@ -149,10 +163,10 @@ For generating secure random strings for JWT_SECRET:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## �📊 Key Features Explained
+## Key Features Explained
 
 ### AI-Powered Build Generation
-The system uses Google's Generative AI to create optimized PC builds based on user requirements, budget constraints, and preferences. The AI considers component compatibility, performance benchmarks, and value for money.
+The API requests a JSON response from OpenRouter with a component list, prices, compatibility notes and an explanation of each choice. Prices are estimates.
 
 ### Benchmark Visualization
 The application provides interactive visualizations for component benchmarks, including:
@@ -167,35 +181,24 @@ Secure authentication system with:
 - Role-based access control (user/admin)
 - Protected routes for authenticated users
 
-## 🌐 API Endpoints
+## API endpoints
 
-### Authentication
-- `POST /register` - Register a new user
-- `POST /login` - User login
+All routes use the `/api` prefix defined in [server.js](BackEnd/server.js).
 
-### PC Builds
-- `POST /generateBuild` - Generate a new PC build using AI
-- `GET /builds` - Get saved builds for a user
-- `POST /builds` - Save a new build
-- `GET /builds/:id` - Get details of a specific build
-- `DELETE /builds/:id` - Delete a saved build
+| Area | Routes relative to `/api` |
+| --- | --- |
+| Sign-in | `POST /register`, `POST /login` |
+| Build suggestions | `POST /generateBuild` |
+| Saved builds | `POST /builds/save`, `GET /builds/user`, `GET /builds/:id`, `DELETE /builds/:id` |
+| Benchmarks | `GET /benchmarks`, `GET /benchmarks/:id`, `POST /benchmarks/compare` |
+| Component filters | `GET /benchmarks/types/all`, `GET /benchmarks/brands/:componentType` |
+| Account | `PUT /users/update`, `DELETE /users/delete` |
+| Administration | `GET /admin/users`, `GET /admin/builds`, `DELETE /admin/users/:id`, `DELETE /admin/builds/:id` |
 
-### Benchmarks
-- `GET /benchmarks` - Get component benchmarks
-- `GET /benchmarks/types` - Get available component types
-- `GET /benchmarks/brands/:type` - Get brands for a specific component type
+## Screenshots
 
-### User Management
-- `GET /users/profile` - Get current user profile
-- `PUT /users/profile` - Update user profile
-- `DELETE /users/:id` - Delete user account
-
-### Admin
-- `GET /admin/users` - Get all users
-- `PUT /admin/users/:id` - Update user details
-- `GET /admin/stats` - Get system statistics
-
-## 🖥️ Screenshots
+<details>
+<summary>View the full walkthrough</summary>
 
 ### SignUp Page
 ![SignUp Page](./screenshots/10.PNG)
@@ -211,7 +214,6 @@ Secure authentication system with:
 ![About Page](./screenshots/3.PNG)
 
 ### BenchMarks Page
-![BenchMarks Page](./screenshots/4.PNG)
 ![BenchMarks Page Additional](./screenshots/5.PNG)
 ![BenchMarks Page Features](./screenshots/6.PNG)
 
@@ -226,6 +228,8 @@ Secure authentication system with:
 ![Build Result Details](./screenshots/12.PNG)
 ![Component Selection](./screenshots/13.PNG)
 ![Final Configuration](./screenshots/14.PNG)
+
+</details>
 
 ## 🤝 Contributing
 
@@ -250,4 +254,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - [MongoDB](https://www.mongodb.com/)
 - [Express](https://expressjs.com/)
 - [Tailwind CSS](https://tailwindcss.com/)
-- [Google Generative AI](https://ai.google.dev/)
+- [OpenRouter](https://openrouter.ai/)
